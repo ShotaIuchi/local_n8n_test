@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from typing import Any, Dict, Optional
 import uvicorn
 
-app = FastAPI(title="Android Analyzer Dummy")
+app = FastAPI(title="Analyzer Dummy")
 
 class AnalyzeRequest(BaseModel):
     summary: Optional[str] = None
@@ -22,7 +22,7 @@ def health():
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(req: AnalyzeRequest):
     # ここはあとでClaude呼び出しに差し替える想定
-    dummy_msg = "これはダミー解析結果です。Android用の一次解析サーバーは生きています。"
+    dummy_msg = "これはダミー解析結果です。一次解析サーバーは生きています。"
 
     if req.summary:
         dummy_msg += f" summary='{req.summary}' を受け取りました。"

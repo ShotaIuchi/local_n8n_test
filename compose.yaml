@@ -24,9 +24,7 @@ services:
     image: docker.n8n.io/n8nio/n8n
     restart: always
     depends_on:
-      - android-analyzer
-      - ios-analyzer
-      - web-analyzer
+      - analyzer
     ports:
       - "127.0.0.1:5678:5678"
     labels:
@@ -56,15 +54,13 @@ services:
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
       - TZ=${GENERIC_TIMEZONE}
       # 解析サーバー向けにベースURLを環境変数で持っておくと楽
-      - ANDROID_ANALYZER_URL=http://android-analyzer:8000
-      - IOS_ANALYZER_URL=http://ios-analyzer:8000
-      - WEB_ANALYZER_URL=http://web-analyzer:8000
+      - ANALYZER_URL=http://analyzer:8000
     volumes:
       - n8n_data:/home/node/.n8n
       - ./local-files:/files
 
-  android-analyzer:
-    build: ./android-analyzer
+  analyzer:
+    build: ./analyzer
     restart: always
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
@@ -73,30 +69,8 @@ services:
     expose:
       - "8000"
     volumes:
-      # ここに Android リポジトリを clone/pull していく想定
-      - ./repos/android:/workspace/repo
-
-  ios-analyzer:
-    build: ./ios-analyzer
-    restart: always
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - TZ=${GENERIC_TIMEZONE}
-    expose:
-      - "8000"
-    volumes:
-      - ./repos/ios:/workspace/repo
-
-  web-analyzer:
-    build: ./web-analyzer
-    restart: always
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - TZ=${GENERIC_TIMEZONE}
-    expose:
-      - "8000"
-    volumes:
-      - ./repos/web:/workspace/repo
+      # ここに リポジトリを clone/pull していく想定
+      - ./repos:/workspace/repo
 
 volumes:
   n8n_data:
